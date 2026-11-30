@@ -9,10 +9,31 @@
     <link rel="stylesheet" href="{% static 'css/commen.css' %}">
     <link rel="stylesheet" href="{% static 'css/otp.css' %}">
     <style>
-        .glass-success { border-left: 4px solid #198754 !important; } 
-        .glass-error { border-left: 4px solid #dc3545 !important; }   
-        .glass-warning { border-left: 4px solid #ffc107 !important; } 
-        .glass-info { border-left: 4px solid #0dcaf0 !important; }    
+        .glass-success {
+            border-left: 4px solid #198754 !important;
+        }
+
+        .glass-error {
+            border-left: 4px solid #dc3545 !important;
+        }
+
+        .glass-warning {
+            border-left: 4px solid #ffc107 !important;
+        }
+
+        .glass-info {
+            border-left: 4px solid #0dcaf0 !important;
+        }
+
+        .form-control.is-invalid {
+            border: 1px solid #dc3545 !important;
+            box-shadow: 0 0 8px rgba(220, 53, 69, 0.3);
+        }
+
+        .form-control.is-invalid:focus {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.4);
+        }
     </style>
 </head>
 
@@ -58,11 +79,14 @@
             </div>
         </div>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="{% static 'js/login.js' %}"></script>
     <script>
-        setTimeout(function() {
+        setTimeout(function () {
             let alerts = document.querySelectorAll('.alert');
-            alerts.forEach(function(alert) {
+            alerts.forEach(function (alert) {
                 alert.style.transition = "opacity 0.5s ease";
                 alert.style.opacity = "0";
                 setTimeout(() => alert.remove(), 500);

@@ -88,7 +88,7 @@ def loginView(request):
 
 def logoutView(req):
     logout(req)
-    return render(req, 'accounts/index.html')
+    return redirect('login')
 
 @login_required
 def homeView(request):
@@ -241,7 +241,7 @@ def verify_otp_view(request):
 
         if otp_input != session_otp:
             messages.error(request, 'Invalid OTP code.')
-            return render(request, 'accounts/verifyAccountOtp.htmll')
+            return render(request, 'accounts/verifyAccountOtp.html')
 
         if new_password != confirm_password:
             messages.error(request, 'Passwords do not match.')

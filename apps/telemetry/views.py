@@ -145,6 +145,7 @@ def sync_repository(repo_url, user):
 
 #facth and updata data base by github repo data
 #==============================================
+@login_required
 @require_POST
 def get_user_group_repositories(request):
 
@@ -241,6 +242,7 @@ def get_user_group_repositories(request):
 
 #use if data inside local Store age
 #=======================================
+@login_required
 @require_GET
 def get_group_commits(request):
 
@@ -278,7 +280,7 @@ def get_group_commits(request):
         "analytics": processed_data["summary"],
         "processed_commits": processed_data["commits"]
         })
-
+@login_required
 @require_GET
 def download_analytics_pdf(request):
     user_id = request.GET.get("user_id")

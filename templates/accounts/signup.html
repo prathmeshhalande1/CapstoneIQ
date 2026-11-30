@@ -23,6 +23,15 @@
         .glass-info {
             border-left: 4px solid #0dcaf0 !important;
         }
+        .form-control.is-invalid {
+            border: 1px solid #dc3545 !important;
+            box-shadow: 0 0 8px rgba(220, 53, 69, 0.3);
+        }
+
+        .form-control.is-invalid:focus {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.4);
+        }
     </style>
 </head>
 
@@ -75,6 +84,8 @@
             </div>
         </div>
     </div>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="{% static 'js/signup.js' %}"></script>
 </body>
 
 </html>
