@@ -176,43 +176,41 @@
                     </div>
                     <div class="row">
                         <div class="col-sm-6 mb-3">
-                            <label for="status" class="form-label text-white-50">Status</label>
+                            <label for="addProjectStatusBtn" class="form-label text-white-50">Status</label>
                             <div class="dropdown w-100">
-                                <input type="hidden" name="status" id="statusInput" value="Active / On Track">
+                                <input type="hidden" name="status" id="addProjectStatusInput" value="Active / On Track">
                                 <button class="btn form-select glass-input text-white text-start w-100" type="button"
-                                    data-bs-toggle="dropdown" id="statusDropdownBtn">
+                                    data-bs-toggle="dropdown" id="addProjectStatusBtn">
                                     Active / On Track
                                 </button>
                                 <ul class="dropdown-menu w-100 glass p-2 mt-1"
                                     style="background: rgba(20, 20, 30, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1);">
-                                    <li><a class="dropdown-item text-white status-option" href="#"
+                                    <li><a class="dropdown-item text-white add-project-status-option" href="#"
                                             data-value="Active / On Track">Active / On Track</a></li>
-                                    <li><a class="dropdown-item text-white status-option" href="#"
+                                    <li><a class="dropdown-item text-white add-project-status-option" href="#"
                                             data-value="Completed">Completed</a></li>
-                                    <li><a class="dropdown-item text-white status-option" href="#"
+                                    <li><a class="dropdown-item text-white add-project-status-option" href="#"
                                             data-value="Paused">Paused</a></li>
                                 </ul>
                             </div>
                         </div>
                         <div class="col-sm-6 mb-3">
-                            <label class="form-label text-white-50">Build Health</label>
+                            <label for="addProjectBuildHealthBtn" class="form-label text-white-50">Build Health</label>
                             <div class="dropdown w-100">
-                                <input type="hidden" name="build_health" id="build_health" value="Active / On Track">
+                                <input type="hidden" name="build_health" id="addProjectBuildHealthInput" value="Working">
                                 <button class="btn form-select glass-input text-white text-start w-100" type="button"
-                                    data-bs-toggle="dropdown" id="statusDropdownBtn">
-                                    ActBuild Health
+                                    data-bs-toggle="dropdown" id="addProjectBuildHealthBtn">
+                                    Working
                                 </button>
                                 <ul class="dropdown-menu w-100 glass p-2 mt-1"
                                     style="background: rgba(20, 20, 30, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1);">
-                                    <li><a class="dropdown-item text-white status-option" href="#"
-                                            data-value="Active / On Track"
-                                            onclick="$('#build_health').val('Working')">Working</a></li>
-                                    <li><a class="dropdown-item text-white status-option" href="#"
-                                            data-value="Completed"
-                                            onclick="$('#build_health').val('Error / Not Working') ">Error / Not
+                                    <li><a class="dropdown-item text-white add-project-build-health-option" href="#"
+                                            data-value="Working">Working</a></li>
+                                    <li><a class="dropdown-item text-white add-project-build-health-option" href="#"
+                                            data-value="Error / Not Working">Error / Not
                                             Working</a></li>
-                                    <li><a class="dropdown-item text-white status-option" href="#" data-value="Paused"
-                                            onclick="$('#build_health').val('Same part work same not') ">Same part work
+                                    <li><a class="dropdown-item text-white add-project-build-health-option" href="#"
+                                            data-value="Same part work same not">Same part work
                                             same not</a></li>
                                 </ul>
                             </div>
@@ -231,5 +229,3 @@
         </div>
     </div>
 </div>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="{% static 'js/projectAddInGroup.js' %}"></script>

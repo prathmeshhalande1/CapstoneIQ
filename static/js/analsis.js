@@ -37,12 +37,18 @@ function selectProjectOption(clickItem, e) {
     }
 
 
-    const Data = group.filter(i => String(i.id) === String(projId))
-    console.log(Data)
-    Data[0].participants = Data[0].participants.filter(user => user.is_creator !== true);
-    console.log(Data)
-    sessionStorage.setItem('group', JSON.stringify(Data))
-    userBox()
+    const Data = group.filter(i => String(i.id) === String(projId));
+    console.log(Data);
+    if (Data.length) {
+        const nonCreators = (Data[0].participants || []).filter(user => user.is_creator !== true);
+        Data[0].participants = nonCreators.length ? nonCreators : (Data[0].participants || []);
+    }
+    console.log(Data);
+    sessionStorage.setItem('group', JSON.stringify(Data));
+    sessionStorage.removeItem('user');
+    defaultUserOutput = 'Choose your user...';
+    userBox();
+    getallGroupUsers();
 }
 
 function getallUserProject() {
@@ -91,7 +97,7 @@ function getallUserProject() {
             
             <ul class="dropdown-menu w-100 glass p-2 mt-1" style="background: rgba(20, 20, 30, 0.93);  backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1);">
                 <li class="px-2 pb-3 pt-1 border-bottom border-secondary border-opacity-25 sticky-top ">
-                    <input type="text" id="groupSearchInput" class="form-control form-control-sm glass-input text-white" placeholder="Search repositories..." onkeyup="filterModalGroup()" style="outline: none; box-shadow: none;">
+                    <input type="text" id="analyticsGroupSearchInput" class="form-control form-control-sm glass-input text-white" placeholder="Search repositories..." onkeyup="filterModalGroup()" style="outline: none; box-shadow: none;">
                 </li>
                 
                 <div id="modalGroupList" class="mt-2"  style="z-index: 100000;">
@@ -107,7 +113,7 @@ function getallUserProject() {
 }
 function filterModalGroup() {
     console.log("1")
-    const searchText = $('#groupSearchInput').val().toLowerCase();
+    const searchText = ($('#analyticsGroupSearchInput').val() || '').toLowerCase();
     const scriptTag = document.getElementById('allGroupsData');
     if (!scriptTag) return;
 

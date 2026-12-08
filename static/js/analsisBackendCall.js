@@ -38,10 +38,12 @@ function refreshTelemetry() {
             refreshBtn.prop('disabled', false).text('Refresh Telemetry');
             const u = JSON.parse(sessionStorage.getItem('user') || '[]');
             const g = JSON.parse(sessionStorage.getItem('group') || '[]');
-            console.log(g[0].groupName)
-            console.log(u[0].username)
-            groupNameText.text(g[0].groupName)
-            userNameText.text(u[0].username)
+            if (g.length && g[0].groupName) {
+                groupNameText.text(g[0].groupName);
+            }
+            if (u.length && u[0].username) {
+                userNameText.text(u[0].username);
+            }
         }
     });
 }
@@ -53,7 +55,7 @@ $(document).on('click', '.member-item-card', function () {
 
     const userData = JSON.parse(sessionStorage.getItem('user') || '[]');
 
-    const $refreshBtn = $('#refreshBtn');
+    const $refreshBtn = $('#refreshTelemetryBtn');
 
     $refreshBtn.prop('disabled', true).text('Loading...');
 
@@ -96,8 +98,12 @@ $(document).on('click', '.member-item-card', function () {
             $refreshBtn.prop('disabled', false).text('Refresh Telemetry');
             const u = JSON.parse(sessionStorage.getItem('user') || '[]');
             const g = JSON.parse(sessionStorage.getItem('group') || '[]');
-            groupNameText.text(g[0].groupName)
-            userNameText.text(u[0].username)
+            if (g.length && g[0].groupName) {
+                groupNameText.text(g[0].groupName);
+            }
+            if (u.length && u[0].username) {
+                userNameText.text(u[0].username);
+            }
         }
     });
 });
@@ -247,13 +253,6 @@ function updateTelemetryDashboard(response) {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        labels: {
-                            color: '#ffffff'
-                        }
-                    }
-                },
                 plugins: {
                     legend: {
                         position: 'bottom',
@@ -411,4 +410,14 @@ $(document).on('click', '#downloadPdfBtn', function () {
 $('#refreshTelemetryBtn').on('click', function () {
     refreshTelemetry();
 });
+
+function renderMultiUserChart() {
+    const $placeholder = $('#multiLinePlaceholder');
+    if ($placeholder.length) {
+        $placeholder.html(
+            '<span class="text-warning small d-block mb-1">Multi-User Comparison Plot</span>' +
+            '<span class="text-muted fs-7">Comparison plot backend endpoint is not configured yet. Select a member above to view individual commit trends.</span>'
+        );
+    }
+}
 

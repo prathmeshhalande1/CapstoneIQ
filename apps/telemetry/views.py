@@ -12,8 +12,10 @@ from .models import commitLog,RepositorySync
 import os , requests
 from urllib.parse import urlparse
 from django.views.decorators.http import require_POST,require_GET
+from django.contrib.auth.decorators import login_required
 
 import tempfile
+from django.core.exceptions import ObjectDoesNotExist
 from django.http import FileResponse, Http404
 from .report_generator import generate_user_group_pdf
 
@@ -290,5 +292,10 @@ def download_analytics_pdf(request):
 
     tmp = tempfile.NamedTemporaryFile(suffix=".pdf", delete=False)
     tmp.close()
-    generate_user_group_pdf(user_id=user_id, group_id=group_id, output_pdf=tmp.name)
+    try:
+        generate_user_group_pdf(user_id=user_id, group_id=group_id, output_pdf=tmp.name)
+    except ObjectDoesNotExist:
+        if os.path.exists(tmp.name):
+            os.remove(tmp.name)
+        raise Http404("User profile or group not found")
     return FileResponse(open(tmp.name, "rb"), as_attachment=True, filename="analytics_report.pdf")

@@ -89,12 +89,11 @@ def process_commit_data(all_commits):
 #AUTHORIZATION is by this frindly funcation
 #==========================================
 def get_github_headers():
-    token = os.getenv("GIT_AUTHORIZATION_KAY", "")
-
-    return {
-        "Authorization": (
+    token = (os.getenv("GIT_AUTHORIZATION_KAY") or os.getenv("GIT_AUTHORIZATION_KEY") or "").strip()
+    headers = {"Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = (
             token if token.startswith("Bearer ")
             else f"Bearer {token}"
-        ),
-        "Accept": "application/vnd.github+json"
-    }
+        )
+    return headers

@@ -136,7 +136,7 @@ function selectGroupCard(groupCode, element) {
 function goToGroupAnalysis() {
     $('#chatView').addClass('d-none').removeClass('d-flex');
     $('#analyticsView').removeClass('d-none').toggleClass('d-flex');
-    $('.navIconBtn').removeClass('active'); $("#AnalyticsView").addClass('active');
+    $('.navIconBtn').removeClass('active'); $("#btnAnalyticsView").addClass('active');
 }
 $(document).ready(function () {
     renderGroupSidebar();

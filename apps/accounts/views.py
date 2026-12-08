@@ -145,70 +145,84 @@ def homeView(request):
 
 @login_required
 def create_group_view(request):
-  if request.method == 'POST':
-            try:
-                group_name = request.POST.get('group_name')
-                if group_name:
-                    group = projectGroup.objects.create(groupName=group_name, createdBy=request.user)
-                    profile, _ = userProfile.objects.get_or_create(user=request.user)
-                    GroupMembership.objects.get_or_create(User=profile, group=group)
-                    messages.success(request, "Group created successfully!")
-                    return redirect('home')
-            except IntegrityError:
-                messages.info(request, "You already have a group with this name. Please choose a different name.")
-                return redirect('home')               
+    if request.method == 'POST':
+        group_name = (request.POST.get('group_name') or '').strip()
+        if not group_name:
+            messages.error(request, "Group name is required.")
+            return redirect('home')
+        try:
+            group = projectGroup.objects.create(groupName=group_name, createdBy=request.user)
+            profile, _ = userProfile.objects.get_or_create(user=request.user)
+            GroupMembership.objects.get_or_create(User=profile, group=group)
+            messages.success(request, "Group created successfully!")
+        except IntegrityError:
+            messages.info(request, "You already have a group with this name. Please choose a different name.")
+    return redirect('home')
+
+
 @login_required
 def join_group_view(request):
-  if request.method == 'POST':
-    invite_code = request.POST.get('invite_code', '').strip().upper()
-    project_id = request.POST.get('project_id')
+    if request.method == 'POST':
+        invite_code = request.POST.get('invite_code', '').strip().upper()
+        project_id = request.POST.get('project_id')
 
-    try:
-        group = projectGroup.objects.get(groupCode=invite_code)
-    except projectGroup.DoesNotExist:
-        messages.error(request, "❌ Invalid invite code! Please check the code and try again.")
-        return redirect('home')
-    if not project_id:
+        try:
+            group = projectGroup.objects.get(groupCode=invite_code)
+        except projectGroup.DoesNotExist:
+            messages.error(request, "❌ Invalid invite code! Please check the code and try again.")
+            return redirect('home')
+
+        if not project_id:
             messages.error(request, "❌ Please select a project to join the group.")
-            return redirect('home')    
-    try:
-        project = Project.objects.get(id=project_id)
-        project.group = group
-        project.save()
-    except Project.DoesNotExist:
-        messages.error(request, "❌ Please check the project is user Or Internal server error try again.")
+            return redirect('home')
 
-    profile, _ = userProfile.objects.get_or_create(user=request.user)
-    GroupMembership.objects.update_or_create(
-        User=profile, 
-        group=group,
-        defaults={'selectedProject': project} )
-    messages.success(request, "🎉 Successfully joined the group and linked your project!")
-  return redirect('home')
+        profile, _ = userProfile.objects.get_or_create(user=request.user)
+        try:
+            project = Project.objects.get(id=project_id, user=profile)
+            project.group = group
+            project.save()
+        except Project.DoesNotExist:
+            messages.error(request, "❌ Selected project was not found for your account.")
+            return redirect('home')
+
+        GroupMembership.objects.update_or_create(
+            User=profile,
+            group=group,
+            defaults={'selectedProject': project},
+        )
+        messages.success(request, "🎉 Successfully joined the group and linked your project!")
+    return redirect('home')
+
 
 @login_required
 def save_repository_view(request):
-  if request.method == 'POST':
-    group_name = request.POST.get('group_name')
-    project_title = request.POST.get('project_title')
-    repository_url = request.POST.get('repository_url')
-    group = get_object_or_404(projectGroup, groupName=group_name)
-    profile, _ = userProfile.objects.get_or_create(user=request.user)
-    GroupMembership.objects.get_or_create(user_profile=profile, group=group)
-    Project.objects.create(
-            user_profile=profile,
+    if request.method == 'POST':
+        group_name = (request.POST.get('group_name') or '').strip()
+        project_title = (request.POST.get('project_title') or '').strip()
+        repository_url = (request.POST.get('repository_url') or '').strip()
+
+        group = projectGroup.objects.filter(groupName=group_name).first()
+        if not group:
+            messages.error(request, "❌ Group not found.")
+            return redirect('home')
+
+        profile, _ = userProfile.objects.get_or_create(user=request.user)
+        GroupMembership.objects.get_or_create(User=profile, group=group)
+        Project.objects.create(
+            user=profile,
             group=group,
             title=project_title,
-            projetUrl=repository_url
+            projetUrl=repository_url,
         )
-  return redirect('home')
+        messages.success(request, "Repository saved successfully!")
+    return redirect('home')
 
 
 def forgot_password_view(request):
     if request.method == 'POST':
-        email = request.POST.get('email')
-        try:
-            user = User.objects.get(email=email)
+        email = (request.POST.get('email') or '').strip()
+        user = User.objects.filter(email=email).first()
+        if user:
             otp = random.randint(100000, 999999)
             request.session['reset_otp'] = str(otp)
             request.session['reset_email'] = email
@@ -220,9 +234,8 @@ def forgot_password_view(request):
             )
             messages.success(request, 'OTP has been sent to your email.')
             return redirect('verifyAccountOtp')
-        except User.DoesNotExist:
-            messages.error(request, 'No account found with this email address.')
-            
+        messages.error(request, 'No account found with this email address.')
+
     return render(request, 'accounts/forgetPassword.html')
 
 
@@ -247,7 +260,10 @@ def verify_otp_view(request):
             messages.error(request, 'Passwords do not match.')
             return render(request, 'accounts/verifyAccountOtp.html')
 
-        user = User.objects.get(email=email)
+        user = User.objects.filter(email=email).first()
+        if not user:
+            messages.error(request, 'No account found for this email.')
+            return redirect('forgotPassword')
         user.set_password(new_password)
         user.save()
 
@@ -258,6 +274,9 @@ def verify_otp_view(request):
         return redirect('login')
 
     return render(request, 'accounts/verifyAccountOtp.html')
+
+
+@login_required
 def createProfileview(req):
     if req.method == 'POST':
         avatarInput = req.FILES.get('avatar')
@@ -288,9 +307,10 @@ def createProfileview(req):
         profile.save()
         return redirect('/accounts/?show_profile=true')
     return redirect('home')
+@login_required
 def createProjectView(req):
     if req.method == 'POST':
-        profile = userProfile.objects.get(user=req.user)
+        profile, _ = userProfile.objects.get_or_create(user=req.user)
 
         titleInput=req.POST.get('title')
         projetUrlInput=req.POST.get('projetUrl')
@@ -331,9 +351,10 @@ def editProject(request, project_id):
         project.build_health = request.POST.get('build_health')
         project.isPrivate = request.POST.get('isPrivate') == 'True'
         project.save()
-        return redirect("profile") 
+        return redirect('/accounts/?show_profile=true')
     return render(request, "components/profile.html", {"project": project})
 
+@login_required
 def CreateProjectView(req):
     return render(req, 'accounts/createProject.html')
 

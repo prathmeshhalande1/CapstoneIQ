@@ -1,6 +1,6 @@
 let defualtOutput = 'Choose your project...';
 
-function selectProjectOption(clickItem, e) {
+function selectJoinModalProject(clickItem, e) {
     if (e) e.preventDefault();
 
     const $item = $(clickItem);
@@ -10,18 +10,19 @@ function selectProjectOption(clickItem, e) {
     defualtOutput = projTitle || 'Choose your project...';
     console.log("Selected Default Output:", defualtOutput);
 
-    $('#selectedProjectId').val(projId);
+    $('#joinModalSelectedProjectId').val(projId);
 
-    $('#modalProjectDropdownBtn span:first-child').text(defualtOutput);
+    $('#joinModalProjectDropdownBtn span:first-child').text(defualtOutput);
 
-    const dropdownToggle = document.getElementById('modalProjectDropdownBtn');
+    const dropdownToggle = document.getElementById('joinModalProjectDropdownBtn');
     if (dropdownToggle) {
         const dropdownInstance = bootstrap.Dropdown.getInstance(dropdownToggle) || new bootstrap.Dropdown(dropdownToggle);
         dropdownInstance.hide();
     }
 }
 
-function getallUserProject() {
+function loadJoinModalProjects() {
+    console.log("iidsuidoasiioijojoi")
     const scriptTag = document.getElementById('userProjectsData');
     if (!scriptTag) {
         console.warn("⚠️ userProjectsData script tag missing from page!");
@@ -48,7 +49,7 @@ function getallUserProject() {
                 <a class="dropdown-item text-white project-option px-2 py-1 mb-1" href="#" 
                    data-id="${project.id}" 
                    data-title="${project.title}"
-                   onclick="selectProjectOption(this, event)">
+                   onclick="selectJoinModalProject(this, event)">
                     <div class="fw-bold text-truncate">${project.title} <span class="text-secondary text-end">${project.status || 'Active'}</span></div>
                 </a>
             </li>
@@ -58,9 +59,9 @@ function getallUserProject() {
     const projectOptionHtml = `
         <label class="form-label text-white-50 mt-2">Select Project</label>
         <div class="dropdown w-100">
-            <input type="hidden" name="project_id" id="selectedProjectId" value="">
+            <input type="hidden" name="project_id" id="joinModalSelectedProjectId" value="">
             
-            <button class="btn form-select glass-input text-white text-start w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="dropdown" id="modalProjectDropdownBtn">
+            <button class="btn form-select glass-input text-white text-start w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="dropdown" id="joinModalProjectDropdownBtn">
                 <span>${defualtOutput}</span>
                 <span>▼</span>
             </button>
@@ -100,7 +101,7 @@ function filterModalProjects() {
         projects = projects ? [projects] : [];
     }
 
-    const filtered = projects.filter(p => p.title.toLowerCase().includes(searchText));
+    const filtered = projects.filter(p => (p.title || '').toLowerCase().includes(searchText));
     const $listContainer = $('#modalProjectList');
     $listContainer.empty();
 
@@ -115,7 +116,7 @@ function filterModalProjects() {
                 <a class="dropdown-item text-white project-option px-2 py-1 mb-1 rounded" href="#" 
                    data-id="${project.id}" 
                    data-title="${project.title || 'Untitled Project'}"
-                   onclick="selectProjectOption(this, event)">
+                   onclick="selectJoinModalProject(this, event)">
                     <div class="fw-bold text-truncate">${project.title || 'Untitled Project'}</div>
                     <small class="text-secondary">${project.status || 'Active'}</small>
                 </a>
@@ -125,5 +126,5 @@ function filterModalProjects() {
     });
 }
 $(document).ready(function () {
-    getallUserProject();
+    loadJoinModalProjects();
 });

@@ -20,7 +20,7 @@ $(document).ready(function () {
     if (params.get('show_profile') === 'true') {
         console.log("Opening Profile View");
 
-        switchMainView('profileView', $('#profileViewBtn'));
+        switchMainView('profileView', $('#btnProfileView'));
     }
 
 });
